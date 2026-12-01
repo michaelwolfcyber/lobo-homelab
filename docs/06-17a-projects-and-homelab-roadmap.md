@@ -319,3 +319,46 @@ lobo-homelab/
 > I build and document a segmented cybersecurity lab to develop practical skills in network architecture, defensive monitoring, incident response, cloud security, identity management, and secure communications. My projects emphasize authorized testing, repeatable validation, technical documentation, and translating technical findings into clear operational recommendations.
 
 Keep the portfolio honest: distinguish completed work from planned work, and describe exactly what you personally designed, implemented, tested, and documented.
+
+
+## ASUS laptop with Kali Linux
+
+The ASUS laptop running Kali Linux is a second, physical lab system. Use it as your **dedicated operator/workstation platform**, while the GMKtec Proxmox host runs the virtual infrastructure, enterprise targets, monitoring services, and cyber range.
+
+### Recommended role split
+
+| System | Primary role |
+|---|---|
+| ASUS laptop — Kali Linux | Operator workstation for authorized testing, packet analysis, scripting, SSH administration, and documentation |
+| GMKtec mini PC — Proxmox VE | Virtualization host for target systems, Windows/ Linux servers, monitoring, and isolated lab networks |
+| Raspberry Pi 4 | Always-on DNS services with Pi-hole and Unbound |
+| Home router / firewall and optional managed switch | Physical network boundary and VLAN enforcement |
+
+### Connection design
+
+- Connect the ASUS laptop to the dedicated lab network when conducting exercises against lab targets.
+- Prefer a wired Ethernet connection for repeatable packet captures and predictable lab connectivity; Wi-Fi is useful for ordinary administration but should not bypass the intended segmentation.
+- If the ASUS laptop has both Wi-Fi and Ethernet active, verify routing and firewall behavior so the laptop does not unintentionally bridge the home network and isolated range.
+- Keep Proxmox management access limited to the trusted management network.
+- Do not connect the laptop or lab targets to military, employer, school, or other third-party networks for testing.
+- Use snapshots and disposable target VMs for exercises; store sanitized notes and evidence in GitHub.
+
+### Practical workflow
+
+1. Administer Proxmox from the trusted management network.
+2. Start only the target VMs needed for the current exercise.
+3. Connect the ASUS Kali laptop to the lab segment authorized for that exercise.
+4. Capture and analyze traffic, run approved tests against your own lab targets, and preserve sanitized evidence.
+5. Shut down targets and return the lab to its known baseline when finished.
+
+### Kali workstation baseline
+
+- Keep Kali and its packages updated.
+- Use a standard, non-root account for everyday work; elevate privileges only when required.
+- Use SSH keys for administration and protect private keys with a passphrase.
+- Enable host firewall rules appropriate to the laptop's role.
+- Avoid storing credentials, cloud keys, VPN secrets, or other sensitive material in Git repositories.
+- Keep a separate encrypted backup of important notes and configuration.
+- Record the laptop's hardware model, RAM, storage, wireless chipset, and Ethernet adapter in your private inventory before deciding whether upgrades are needed.
+
+The ASUS laptop complements the Proxmox host; it does not need to run the same Kali VM again. Keeping Kali on the physical laptop gives you a dedicated operator workstation and leaves the mini PC's limited memory available for servers, monitoring, and targets.
