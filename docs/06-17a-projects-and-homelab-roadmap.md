@@ -404,3 +404,97 @@ Treat the Windows laptop and Mac as trusted productivity and administration endp
 - Do not use any personal computer or lab environment to test against military, employer, school, or other third-party systems.
 
 The result is a practical multi-device workflow: Windows for daily engineering and administration, macOS for flexible development, Kali on ASUS for authorized operator tasks, Proxmox for the virtual environment, and the Raspberry Pi for always-on DNS.
+
+
+## Optimized deployment plan using current hardware
+
+### Confirmed workstation specifications
+
+| Device | Known specification | Best role |
+|---|---|---|
+| GMKtec G3 Pro | Intel Core i3-10110U; README lists 8 GB RAM, 256 GB SSD, and 1 TB LUKS-encrypted NVMe | Always-on lightweight Proxmox infrastructure and a small number of lightweight VMs |
+| Windows laptop | 64 GB RAM | Primary development/admin workstation and optional high-memory VM host |
+| ASUS laptop | 16 GB RAM; Kali Linux | Dedicated physical operator workstation |
+| Mac | Apple Silicon (exact M-series chip and RAM not yet specified) | macOS development, scripting, SSH, documentation, and ARM-native test environments |
+| Raspberry Pi 4 | Model B; microSD storage | Always-on Pi-hole and Unbound DNS services |
+
+### Recommended allocation of responsibilities
+
+**1. GMKtec / Proxmox: keep the core infrastructure lightweight**
+
+The mini PC's dual-core i3 and currently documented 8 GB RAM are the limiting resources. Do not try to run the full enterprise lab and a heavy SIEM stack simultaneously on it.
+
+Use it for:
+- Proxmox VE and virtual network bridges.
+- Nextcloud LXC, if it remains useful and has adequate storage/backup.
+- One lightweight Linux server or utility VM at a time.
+- Small, disposable training targets when resources permit.
+- Lab network routing/firewall services only if the host and topology are properly secured.
+
+Avoid placing Windows Server, multiple Windows clients, Wazuh all-in-one, Security Onion, and several vulnerable targets on this host concurrently. The current CPU and memory budget will make that frustrating and may affect the reliability of always-on services.
+
+**2. Windows laptop / 64 GB: use as the flexible compute node**
+
+This is your strongest known machine by RAM. Keep it as the primary daily workstation, but use its spare capacity for heavier, temporary lab workloads.
+
+If the Windows edition and firmware support Hyper-V, create a private/internal virtual switch and run a small lab stack such as:
+- Windows Server evaluation VM for Active Directory.
+- One Windows client evaluation VM.
+- One Linux server or monitoring utility VM.
+
+Start with two guests, measure CPU, memory, and storage use, and add more only when stable. If Hyper-V is unavailable, consider another supported desktop hypervisor. Avoid running multiple hypervisors simultaneously without a clear reason.
+
+Keep the lab virtual switch private or internal. Do not attach vulnerable targets to the ordinary home LAN or expose them through the Windows laptop's Internet Connection Sharing. If you need the Windows-hosted lab to exchange telemetry with Proxmox, create a deliberate, firewall-controlled connection and document the trust boundary.
+
+**3. ASUS / Kali / 16 GB: dedicated operator endpoint**
+
+Use Kali on the physical ASUS for authorized testing against lab systems. Prefer wired Ethernet for repeatable packet captures. Keep the laptop out of the trusted network's routing path to the range; do not bridge Wi-Fi and Ethernet.
+
+With 16 GB RAM, the ASUS can also run a small local utility VM if necessary, but its primary purpose should remain the operator workstation rather than hosting the enterprise environment.
+
+**4. Apple Silicon Mac: development and ARM-native workloads**
+
+Use the Mac for macOS development, Python, Git, SSH, documentation, and dashboards. Apple Silicon is ARM64, so some x86_64 virtual-machine images and security tools may not run natively or may require emulation. Prefer ARM64-compatible Linux images and native tools for local experiments.
+
+Use the Proxmox x86 host or Windows laptop for x86 Windows Server/client labs and software that requires x86 virtualization. Do not assume an ARM VM is interchangeable with an x86 VM for compatibility testing.
+
+**5. Raspberry Pi 4: keep DNS separate and dependable**
+
+Continue using the Pi for Pi-hole and Unbound. Keep its administration limited to trusted devices and do not use it as a router or bridge between home and the cyber range.
+
+### Practical resource plan
+
+| Workload | Best place to run it | Notes |
+|---|---|---|
+| Proxmox management and lightweight Linux services | GMKtec | Keep memory headroom for the hypervisor |
+| Windows Active Directory domain | Windows laptop Hyper-V (if supported) | 64 GB makes this the sensible first choice |
+| Windows client VM | Windows laptop Hyper-V | Use evaluation media and isolated virtual switch |
+| Kali tools and packet capture | ASUS laptop | Physical operator endpoint |
+| Wazuh / heavier SIEM trial | Windows laptop VM or a temporary cloud/lab instance | Do not force it onto the 8 GB Proxmox host |
+| Zeek | Small Linux VM on Windows or Proxmox | Feed it only lab traffic |
+| Python development and Git | Windows laptop or Mac | Keep projects in version control |
+| ARM Linux experiments | Apple Silicon Mac | Check architecture compatibility |
+| DNS filtering / recursive DNS | Raspberry Pi 4 | Existing always-on role |
+
+### Suggested operating modes
+
+Rather than keeping every VM running, use one focused lab profile at a time:
+
+- **Everyday mode:** Proxmox host, Nextcloud if needed, Raspberry Pi DNS, Windows and Mac as workstations.
+- **Network fundamentals mode:** Proxmox lightweight Linux target, ASUS Kali, packet capture on the ASUS or a dedicated sensor.
+- **Active Directory mode:** Windows laptop runs the domain controller and one client on a private virtual switch; ASUS is used only if a controlled route to the lab is intentionally configured.
+- **Detection engineering mode:** Windows laptop runs the SIEM and one or two endpoints; Proxmox or the ASUS generates controlled lab telemetry.
+- **Cloud security mode:** Use synthetic events and a tightly budgeted cloud sandbox; local machines handle code and analysis.
+
+Shut down VMs when a profile is complete. Keep a simple inventory of each VM's CPU, RAM, disk allocation, network attachment, and purpose.
+
+### No-purchase recommendation
+
+Do not buy another server or switch yet. First:
+1. Verify the GMKtec's actual installed RAM and supported maximum.
+2. Check the Windows laptop's CPU, Windows edition, free SSD capacity, and hardware virtualization support.
+3. Record the Mac's exact M-series chip, RAM, and free storage.
+4. Build the Active Directory lab on the Windows laptop first, using an isolated private virtual switch if Hyper-V or another suitable hypervisor is available.
+5. Keep the GMKtec as the always-on lightweight host and the ASUS as the dedicated Kali workstation.
+
+This uses the known 64 GB Windows laptop for memory-heavy workloads and avoids overloading the small Proxmox host. Reassess upgrades only after measuring real resource pressure.
