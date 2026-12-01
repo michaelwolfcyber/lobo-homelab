@@ -362,3 +362,45 @@ The ASUS laptop running Kali Linux is a second, physical lab system. Use it as y
 - Record the laptop's hardware model, RAM, storage, wireless chipset, and Ethernet adapter in your private inventory before deciding whether upgrades are needed.
 
 The ASUS laptop complements the Proxmox host; it does not need to run the same Kali VM again. Keeping Kali on the physical laptop gives you a dedicated operator workstation and leaves the mini PC's limited memory available for servers, monitoring, and targets.
+
+
+## Additional personal computers: Windows laptop and Mac
+
+Treat the Windows laptop and Mac as trusted productivity and administration endpoints—not as cyber-range targets by default. They complement the ASUS Kali workstation and Proxmox host.
+
+### Recommended roles
+
+| Device | Primary role | Recommended use |
+|---|---|---|
+| ASUS laptop — Kali Linux | Dedicated operator workstation | Authorized testing, packet analysis, security tooling, lab SSH |
+| Windows laptop | Main productivity and Windows administration workstation | WSL2, PowerShell, VS Code, Git, documentation, Windows Server/client administration tools, RDP to lab systems |
+| Mac | Secondary development and portability workstation | macOS development, Python, Git, documentation, reviewing dashboards, SSH administration |
+| GMKtec — Proxmox VE | Virtualization and lab infrastructure | Linux and Windows VMs, enterprise simulation, monitoring, isolated targets |
+| Raspberry Pi 4 | Always-on network services | Pi-hole, Unbound, DNS monitoring |
+
+### Windows laptop workflow
+
+- Use Windows as the everyday workstation for project development, PowerShell, Git, VS Code, documentation, and administration.
+- WSL2 with a Linux distribution can provide a convenient Linux development environment; keep it separate from the intentionally vulnerable cyber-range networks.
+- Use Remote Desktop or SSH to access lab VMs from the management network, with access restricted by firewall policy.
+- Use Windows tools such as Event Viewer and PowerShell to learn endpoint administration and logging.
+- If you use the laptop as a Windows endpoint in the Active Directory project, create a dedicated lab VM or a separate test machine/account rather than joining your everyday personal Windows installation to the lab domain.
+
+### Mac workflow
+
+- Use the Mac as a flexible secondary development and administration endpoint.
+- Use native Terminal, SSH, Git, Python, and your preferred editor for code, documentation, and infrastructure notes.
+- Access Proxmox and monitoring dashboards through a browser on the trusted management network.
+- Keep secrets in an appropriate local secret store; never commit credentials, API keys, VPN profiles, or private SSH keys to GitHub.
+- You do not need to install Kali on the Mac if the ASUS already serves as your dedicated Kali workstation.
+
+### Device trust and network access
+
+- Create a trusted management path for your Windows laptop and Mac, and keep the isolated cyber-range segment separate.
+- Only connect the ASUS Kali laptop to the range segment when needed for an authorized exercise.
+- Do not enable Internet Connection Sharing, network bridging, or dual-homed routing between the home/management network and isolated targets unless you have explicitly designed and validated the security boundary.
+- Use unique accounts, MFA where available, full-disk encryption, screen locks, updates, and encrypted backups on personal endpoints.
+- Keep lab credentials separate from personal accounts and never reuse passwords across systems.
+- Do not use any personal computer or lab environment to test against military, employer, school, or other third-party systems.
+
+The result is a practical multi-device workflow: Windows for daily engineering and administration, macOS for flexible development, Kali on ASUS for authorized operator tasks, Proxmox for the virtual environment, and the Raspberry Pi for always-on DNS.
